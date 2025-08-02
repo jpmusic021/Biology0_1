@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>આધુનિક ભારત ઇતિહાસ ક્વિઝ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Gujarati', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .quiz-container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            max-height: 95vh;
+        }
+        .quiz-body {
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            border-width: 2px;
+            font-weight: 500;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-color: #3b82f6;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+        .correct {
+            background-color: #10b981 !important;
+            color: white !important;
+            border-color: #059669 !important;
+            transform: scale(1.05);
+        }
+        .incorrect {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #dc2626 !important;
+        }
+        .explanation-box {
+            background-color: #f0f9ff;
+            border-left: 5px solid #0ea5e9;
+            transition: all 0.5s ease-in-out;
+            transform-origin: top;
+        }
+        .progress-bar-inner {
+            transition: width 0.5s ease-in-out;
+        }
+        .nav-btn {
+            background-color: #4f46e5;
+            color: white;
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-btn:hover {
+            background-color: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .nav-btn:disabled {
+            background-color: #a5b4fc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-2 md:p-4">
+
+    <div id="quiz" class="quiz-container w-full max-w-3xl mx-auto">
+        <div id="quiz-header" class="p-6 border-b border-gray-200">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800 text-center mb-4">આધુનિક ભારત ઇતિહાસ ક્વિઝ</h1>
+            <div class="flex justify-between items-center mb-3 text-gray-600">
+                <div id="score" class="text-lg font-bold bg-indigo-600 text-white px-4 py-1 rounded-full shadow-md">સ્કોર: 0</div>
+                <div id="question-counter" class="text-lg font-semibold text-slate-700"></div>
+            </div>
+             <div class="w-full bg-gray-200 rounded-full h-3">
+                <div id="progressBar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-3 rounded-full progress-bar-inner"></div>
+            </div>
+        </div>
+        
+        <div class="quiz-body">
+            <div id="question-container" class="mb-6">
+                <p id="question" class="text-xl md:text-2xl font-semibold text-gray-800 leading-relaxed"></p>
+            </div>
+
+            <div id="options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+            <div id="explanation-container" class="mt-6">
+                <div id="explanation" class="explanation-box p-5 rounded-lg hidden">
+                    <h3 class="font-bold text-lg text-sky-800 mb-2">સમજૂતી:</h3>
+                    <p id="explanation-text" class="text-gray-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="navigation" class="p-4 text-center mt-auto border-t border-gray-200 bg-gray-50 rounded-b-2xl flex justify-between items-center">
+             <button id="prev-btn" class="nav-btn font-bold py-2 px-6 rounded-lg">પાછલો પ્રશ્ન</button>
+             <button id="next-btn" class="nav-btn font-bold py-2 px-6 rounded-lg">આગળનો પ્રશ્ન</button>
+        </div>
+        
+        <div id="result-container" class="hidden text-center p-8">
+            <h2 class="text-4xl font-bold text-slate-800 mb-4">ક્વિઝ પૂર્ણ!</h2>
+            <p class="text-2xl mb-2">તમારો અંતિમ સ્કોર:</p>
+            <p id="final-score" class="text-6xl font-bold text-indigo-600 mb-8"></p>
+            <p id="final-message" class="text-xl mb-8"></p>
+            <button id="restart-btn" class="bg-green-500 text-white font-bold py-3 px-10 rounded-lg hover:bg-green-600 transition duration-300 shadow-lg w-full sm:w-auto">ફરીથી રમો</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Part 2 PDF Questions
+            { question: "૧. કોંગ્રેસનું પ્રથમ ગ્રામીણ અધિવેશન ક્યાં થયું હતું?", options: ["ફૈઝપુર", "બેલગામ", "હરિપુરા", "રામગઢ"], answer: "ફૈઝપુર", explanation: "1937માં મહારાષ્ટ્રના ફૈઝપુર ખાતે કોંગ્રેસનું પ્રથમ ગ્રામીણ અધિવેશન યોજાયું હતું, જેની અધ્યક્ષતા જવાહરલાલ નેહરુએ કરી હતી." },
+            { question: "૨. 1931ના કરાચી અધિવેશનમાં કોંગ્રેસના અધ્યક્ષ કોણ હતા?", options: ["જવાહરલાલ નેહરુ", "વલ્લભભાઈ પટેલ", "મહાત્મા ગાંધી", "સુભાષચંદ્ર બોઝ"], answer: "વલ્લભભાઈ પટેલ", explanation: "1931ના કરાચી અધિવેશનની અધ્યક્ષતા સરદાર વલ્લભભાઈ પટેલે કરી હતી. આ અધિવેશનમાં ગાંધી-ઇરવિન કરારને બહાલી આપવામાં આવી હતી અને મૂળભૂત અધિકારોનો ઠરાવ પસાર થયો હતો." },
+            { question: "૩. નીચેનામાંથી કોણે ક્યારેય ભારતીય રાષ્ટ્રીય કોંગ્રેસની અધ્યક્ષતા કરી નથી?", options: ["ડૉ. બી.આર. આંબેડકર", "એની બેસન્ટ", "જે.બી. કૃપલાણી", "બદરુદ્દીન તૈયબજી"], answer: "ડૉ. બી.આર. આંબેડકર", explanation: "ડૉ. બાબાસાહેબ આંબેડકર કોંગ્રેસના સભ્ય હતા પરંતુ તેમણે ક્યારેય તેના અધ્યક્ષ પદ સંભાળ્યું ન હતું. તેઓ કોંગ્રેસની નીતિઓના ટીકાકાર હતા." },
+            { question: "૪. કોંગ્રેસની પ્રથમ મહિલા અધ્યક્ષ કોણ હતી?", options: ["સરોજિની નાયડુ", "ઈન્દિરા ગાંધી", "એની બેસન્ટ", "વિજયાલક્ષ્મી પંડિત"], answer: "એની બેસન્ટ", explanation: "આઇરિશ મૂળના સમાજ સુધારક એની બેસન્ટ 1917ના કોલકાતા અધિવેશનમાં કોંગ્રેસના પ્રથમ મહિલા અધ્યક્ષ બન્યા હતા." },
+            { question: "૫. 1916ના લખનઉ અધિવેશન, જેમાં નરમ અને ગરમ દળનું પુનઃમિલન થયું, તેની અધ્યક્ષતા કોણે કરી હતી?", options: ["લાલા લાજપત રાય", "બાલ ગંગાધર તિલક", "અંબિકા ચરણ મજુમદાર", "મદન મોહન માલવિય"], answer: "અંબિકા ચરણ મજુમદાર", explanation: "1916ના ઐતિહાસિક લખનઉ અધિવેશનની અધ્યક્ષતા અંબિકા ચરણ મજુમદારે કરી હતી. આ અધિવેશનમાં નરમપંથી અને ગરમપંથીઓ ફરી એક થયા અને કોંગ્રેસ-મુસ્લિમ લીગ વચ્ચે લખનઉ કરાર થયા." },
+            { question: "૬. સુભાષચંદ્ર બોઝે કોંગ્રેસમાંથી રાજીનામું આપીને કઈ પાર્ટીની સ્થાપના કરી હતી?", options: ["આઝાદ હિંદ ફોજ", "ફોરવર્ડ બ્લોક", "સ્વરાજ પાર્ટી", "ક્રાંતિ દળ"], answer: "ફોરવર્ડ બ્લોક", explanation: "1939માં ત્રિપુરી અધિવેશન પછી ગાંધીજી સાથેના મતભેદોને કારણે સુભાષચંદ્ર બોઝે કોંગ્રેસમાંથી રાજીનામું આપ્યું અને 'ફોરવર્ડ બ્લોક' નામના નવા પક્ષની રચના કરી." },
+            { question: "૭. સ્વતંત્રતા સમયે (1947) ભારતીય રાષ્ટ્રીય કોંગ્રેસના અધ્યક્ષ કોણ હતા?", options: ["જવાહરલાલ નેહરુ", "મૌલાના આઝાદ", "જે.બી. કૃપલાણી", "પટ્ટાભિ સીતારમૈયા"], answer: "જે.બી. કૃપલાણી", explanation: "ભારતને આઝાદી મળી તે સમયે આચાર્ય જે.બી. કૃપલાણી કોંગ્રેસના અધ્યક્ષ હતા. તેઓ 1946ના મેરઠ અધિવેશનમાં અધ્યક્ષ તરીકે ચૂંટાયા હતા." },
+            { question: "૮. બંગાળ વિભાજન (1905)નો આદેશ કયા વાઇસરોયે આપ્યો હતો?", options: ["લોર્ડ ડફરિન", "લોર્ડ કર્ઝન", "લોર્ડ મિન્ટો", "લોર્ડ હાર્ડિંગ"], answer: "લોર્ડ કર્ઝન", explanation: "વાઇસરોય લોર્ડ કર્ઝને વહીવટી સુવિધાના બહાને 'ભાગલા પાડો અને રાજ કરો'ની નીતિ હેઠળ 1905માં બંગાળના ભાગલા પાડવાનો આદેશ આપ્યો હતો." },
+            { question: "૯. 'સીધી કાર્યવાહી દિવસ' (Direct Action Day) ની ઘોષણા કોણે કરી હતી?", options: ["ભારતીય રાષ્ટ્રીય કોંગ્રેસ", "હિન્દુ મહાસભા", "મુસ્લિમ લીગ", "સુભાષચંદ્ર બોઝ"], answer: "મુસ્લિમ લીગ", explanation: "પાકિસ્તાનની માંગ પર દબાણ લાવવા માટે મોહમ્મદ અલી ઝીણાના નેતૃત્વ હેઠળ મુસ્લિમ લીગે 16 ઓગસ્ટ 1946ને 'સીધી કાર્યવાહી દિવસ' તરીકે જાહેર કર્યો, જેના પરિણામે કોલકાતામાં ભયંકર કોમી રમખાણો થયા." },
+            { question: "૧૦. 'પાકિસ્તાન' શબ્દ સૌપ્રથમ કોણે ઘડ્યો હતો?", options: ["મોહમ્મદ અલી ઝીણા", "સર સૈયદ અહમદ ખાન", "ચૌધરી રહમત અલી", "મૌલાના આઝાદ"], answer: "ચૌધરી રહમત અલી", explanation: "1933માં કેમ્બ્રિજ યુનિવર્સિટીના વિદ્યાર્થી ચૌધરી રહમત અલીએ 'Now or Never' નામના પત્રિકામાં પંજાબ, અફઘાનિયા, કાશ્મીર, સિંધ અને બલૂચિસ્તાન માટે 'પાકિસ્તાન' શબ્દનો સૌપ્રથમ ઉપયોગ કર્યો હતો." },
+            { question: "૧૧. 1911માં ભારતની રાજધાની કલકત્તાથી દિલ્હી સ્થાનાંતરિત કરવાની ઘોષણા કોણે કરી?", options: ["વાઇસરોય હાર્ડિંગ", "વાઇસરોય કર્ઝન", "સમ્રાટ જ્યોર્જ પંચમ", "વડાપ્રધાન એટલી"], answer: "સમ્રાટ જ્યોર્જ પંચમ", explanation: "1911માં દિલ્હી દરબાર દરમિયાન બ્રિટિશ સમ્રાટ જ્યોર્જ પંચમે બંગાળ વિભાજન રદ કરવાની અને ભારતની રાજધાની કલકત્તાથી દિલ્હી ખસેડવાની ઐતિહાસિક જાહેરાત કરી હતી." },
+            { question: "૧૨. જલિયાંવાલા બાગ હત્યાકાંડનો બદલો લેવા માટે લંડનમાં માઈકલ ઓ'ડાયરની હત્યા કોણે કરી હતી?", options: ["ભગત સિંહ", "ચંદ્રશેખર આઝાદ", "સરદાર ઉધમ સિંહ", "રામ પ્રસાદ બિસ્મિલ"], answer: "સરદાર ઉધમ સિંહ", explanation: "ક્રાંતિકારી સરદાર ઉધમ સિંહે જલિયાંવાલા બાગ હત્યાકાંડના લગભગ 21 વર્ષ પછી, 13 માર્ચ 1940ના રોજ લંડનના કેક્સટન હોલમાં પંજાબના તત્કાલીન લેફ્ટનન્ટ ગવર્નર માઈકલ ઓ'ડાયરની ગોળી મારીને હત્યા કરી." },
+            { question: "૧૩. ગદર પાર્ટીની સ્થાપના 1913માં ક્યાં થઈ હતી?", options: ["લંડન", "બર્લિન", "સાન ફ્રાન્સિસ્કો", "ટોક્યો"], answer: "સાન ફ્રાન્સિસ્કો", explanation: "ભારતને બ્રિટિશ શાસનમાંથી મુક્ત કરાવવાના ઉદ્દેશ્યથી લાલા હરદયાલ, સોહન સિંહ ભકના વગેરે દ્વારા 1913માં અમેરિકાના સાન ફ્રાન્સિસ્કો શહેરમાં ગદર પાર્ટીની સ્થાપના કરવામાં આવી હતી." },
+            { question: "૧૪. કાકોરી ટ્રેન લૂંટની ઘટના કયા ક્રાંતિકારી સંગઠન દ્વારા કરવામાં આવી હતી?", options: ["અનુશીલન સમિતિ", "ગદર પાર્ટી", "હિન્દુસ્તાન રિપબ્લિકન એસોસિએશન", "અભિનવ ભારત"], answer: "હિન્દુસ્તાન રિપબ્લિકન એસોસિએશન", explanation: "9 ઓગસ્ટ 1925ના રોજ, હિન્દુસ્તાન રિપબ્લિકન એસોસિએશન (HRA) ના ક્રાંતિકારીઓ, જેમાં રામ પ્રસાદ બિસ્મિલ અને અશફાક ઉલ્લા ખાન મુખ્ય હતા, તેમણે સરકારી ખજાનો લૂંટવા માટે કાકોરી નજીક ટ્રેન રોકી હતી." },
+            { question: "૧૫. 'ન દલીલ, ન વકીલ, ન અપીલ' - આ ટિપ્પણી કયા કાયદા માટે કરવામાં આવી હતી?", options: ["પિટ્સ ઇન્ડિયા એક્ટ", "વર્નાક્યુલર પ્રેસ એક્ટ", "રોલેટ એક્ટ", "ભારત સરકાર અધિનિયમ 1919"], answer: "રોલેટ એક્ટ", explanation: "1919ના રોલેટ એક્ટને 'કાળો કાયદો' કહેવામાં આવતો હતો કારણ કે તે સરકારને કોઈપણ વ્યક્તિ પર મુકદ્દમો ચલાવ્યા વિના અનિશ્ચિત સમય માટે જેલમાં રાખવાની સત્તા આપતો હતો. તેથી તેની ટીકા 'ન દલીલ, ન વકીલ, ન અપીલ' તરીકે કરવામાં આવી." },
+            { question: "૧૬. ચૌરી-ચૌરાની હિંસક ઘટનાને કારણે ગાંધીજીએ કયું આંદોલન પાછું ખેંચી લીધું હતું?", options: ["ખિલાફત આંદોલન", "અસહકાર આંદોલન", "સવિનય કાનૂનભંગ આંદોલન", "ભારત છોડો આંદોલન"], answer: "અસહકાર આંદોલન", explanation: "4 ફેબ્રુઆરી 1922ના રોજ ઉત્તર પ્રદેશના ગોરખપુર જિલ્લાના ચૌરી-ચૌરા ગામમાં આંદોલનકારી ટોળાએ પોલીસ સ્ટેશનને આગ લગાડતા, ગાંધીજીએ આંદોલનમાં હિંસાના પ્રવેશથી દુઃખી થઈને અસહકાર આંદોલન પાછું ખેંચી લીધું." },
+            { question: "૧૭. સ્વરાજ પાર્ટીની સ્થાપના કોણે કરી હતી?", options: ["મહાત્મા ગાંધી અને જવાહરલાલ નેહરુ", "સુભાષચંદ્ર બોઝ અને સરદાર પટેલ", "ચિત્તરંજન દાસ અને મોતીલાલ નેહરુ", "લાલા લાજપત રાય અને બાલ ગંગાધર તિલક"], answer: "ચિત્તરંજન દાસ અને મોતીલાલ નેહરુ", explanation: "અસહકાર આંદોલન પાછું ખેંચાયા પછી, કોંગ્રેસમાં ધારાસભાઓમાં પ્રવેશ અંગે મતભેદ થતાં, 1923માં ચિત્તરંજન દાસ (અધ્યક્ષ) અને મોતીલાલ નેહરુ (સચિવ) દ્વારા સ્વરાજ પાર્ટીની સ્થાપના કરવામાં આવી." },
+            { question: "૧૮. ગાંધીજી દક્ષિણ આફ્રિકાથી ભારત ક્યારે પાછા ફર્યા?", options: ["1905", "1911", "1915", "1919"], answer: "1915", explanation: "લગભગ 21 વર્ષ દક્ષિણ આફ્રિકામાં રંગભેદ વિરુદ્ધ સત્યાગ્રહ કર્યા પછી, મહાત્મા ગાંધી 9 જાન્યુઆરી 1915ના રોજ ભારત પાછા ફર્યા. આ દિવસને 'પ્રવાસી ભારતીય દિવસ' તરીકે ઉજવવામાં આવે છે." },
+            { question: "૧૯. ગાંધીજીના રાજકીય ગુરુ કોણ હતા?", options: ["દાદાભાઈ નૌરોજી", "બાલ ગંગાધર તિલક", "ગોપાલ કૃષ્ણ ગોખલે", "રવીન્દ્રનાથ ટાગોર"], answer: "ગોપાલ કૃષ્ણ ગોખલે", explanation: "મવાળવાદી નેતા ગોપાલ કૃષ્ણ ગોખલે ગાંધીજીના રાજકીય ગુરુ હતા. તેમણે જ ગાંધીજીને ભારત પાછા ફર્યા પછી એક વર્ષ સુધી દેશભરમાં પ્રવાસ કરીને ભારતની વાસ્તવિક પરિસ્થિતિ સમજવાની સલાહ આપી હતી." },
+            { question: "૨૦. દાંડી યાત્રા સાથે કયું આંદોલન શરૂ થયું?", options: ["અસહકાર આંદોલન", "ખેડા સત્યાગ્રહ", "સવિનય કાનૂનભંગ આંદોલન", "ભારત છોડો આંદોલન"], answer: "સવિનય કાનૂનભંગ આંદોલન", explanation: "12 માર્ચ 1930ના રોજ ગાંધીજીએ સાબરમતી આશ્રમથી દાંડી સુધી ઐતિહાસિક પદયાત્રા શરૂ કરી. 6 એપ્રિલે દાંડી પહોંચીને મીઠાનો કાયદો તોડ્યો અને આ સાથે જ દેશભરમાં સવિનય કાનૂનભંગ આંદોલનની શરૂઆત થઈ." },
+            { question: "૨૧. સાયમન કમિશનનો બહિષ્કાર શા માટે કરવામાં આવ્યો હતો?", options: ["તેણે ભાગલાનું સૂચન કર્યું", "તેમાં કોઈ ભારતીય સભ્ય ન હતો", "તેણે ડોમિનિયન સ્ટેટસનો ઇનકાર કર્યો", "તે ખૂબ મોડું આવ્યું"], answer: "તેમાં કોઈ ભારતીય સભ્ય ન હતો", explanation: "1928માં ભારતમાં બંધારણીય સુધારા માટે આવેલા સાયમન કમિશનમાં સાતેય સભ્યો અંગ્રેજ હતા. કોઈ પણ ભારતીયને સ્થાન ન અપાતા, તેને 'શ્વેત કમિશન' કહીને તેનો ઉગ્ર વિરોધ કરવામાં આવ્યો." },
+            { question: "૨૨. દ્વિતીય ગોળમેજી પરિષદમાં કોંગ્રેસના એકમાત્ર પ્રતિનિધિ તરીકે કોણે ભાગ લીધો હતો?", options: ["સરદાર પટેલ", "જવાહરલાલ નેહરુ", "મહાત્મા ગાંધી", "સરોજિની નાયડુ"], answer: "મહાત્મા ગાંધી", explanation: "1931માં લંડનમાં યોજાયેલી દ્વિતીય ગોળમેજી પરિષદમાં ગાંધી-ઇરવિન કરાર હેઠળ કોંગ્રેસના એકમાત્ર પ્રતિનિધિ તરીકે મહાત્મા ગાંધીએ ભાગ લીધો હતો." },
+            // New Questions Start Here
+            { question: "૨૩. ગાંધી-ઇરવિન સમજૂતી પર કયા કાર્યક્રમ પહેલા હસ્તાક્ષર થયા હતા?", options: ["પ્રથમ ગોળમેજી પરિષદ", "દ્વિતીય ગોળમેજી પરિષદ", "ત્રીજી ગોળમેજી પરિષદ", "ભારત છોડો આંદોલન"], answer: "દ્વિતીય ગોળમેજી પરિષદ", explanation: "આ કરાર 5 માર્ચ 1931ના રોજ દ્વિતીય ગોળમેજી પરિષદ શરૂ થતા પહેલા થયો હતો, જેથી કોંગ્રેસ પરિષદમાં ભાગ લેવા માટે સંમત થાય." },
+            { question: "૨૪. પ્રથમ ગોળમેજી પરિષદ સમયે બ્રિટનના વડાપ્રધાન કોણ હતા?", options: ["વિન્સ્ટન ચર્ચિલ", "ક્લેમેન્ટ એટલી", "નેવિલ ચેમ્બરલેન", "રેમ્સે મેકડોનાલ્ડ"], answer: "રેમ્સે મેકડોનાલ્ડ", explanation: "રેમ્સે મેકડોનાલ્ડ બ્રિટિશ વડાપ્રધાન હતા અને તેમણે ત્રણેય ગોળમેજી પરિષદોની અધ્યક્ષતા કરી હતી." },
+            { question: "૨૫. પ્રથમ ગોળમેજી પરિષદ ક્યારે શરૂ થઈ હતી?", options: ["જાન્યુઆરી 1930", "સપ્ટેમ્બર 1931", "નવેમ્બર 1930", "ડિસેમ્બર 1932"], answer: "નવેમ્બર 1930", explanation: "પ્રથમ ગોળમેજી પરિષદ 12 નવેમ્બર 1930ના રોજ લંડનમાં શરૂ થઈ હતી, પરંતુ કોંગ્રેસે તેનો બહિષ્કાર કર્યો હતો." },
+            { question: "૨૬. ગાંધીજીએ લોર્ડ ઇરવિનને લખેલા પત્રમાં કેટલી માંગણીઓ રજૂ કરી હતી?", options: ["૭", "૧૧", "૧૫", "૨૧"], answer: "૧૧", explanation: "31 જાન્યુઆરી 1930ના રોજ, ગાંધીજીએ વાઇસરોય ઇરવિનને 11-સૂત્રીય માંગણીઓનો પત્ર લખ્યો હતો, જેમાં મીઠા પરનો કર નાબૂદ કરવાની માંગ મુખ્ય હતી." },
+            // Part 1 PDF Questions
+            { question: "૨૭. વાસ્કો દ ગામા 1498માં ભારતના કયા બંદરે પહોંચ્યો હતો?", options: ["સુરત", "ગોવા", "કાલીકટ", "કોચીન"], answer: "કાલીકટ", explanation: "વાસ્કો દ ગામા દરિયાઈ માર્ગે ભારત આવનાર પ્રથમ યુરોપિયન હતો. તે 1498માં કેરળના કાલીકટ બંદરે પહોંચ્યો, જ્યાં સ્થાનિક રાજા ઝામોરીને તેનું સ્વાગત કર્યું." },
+            { question: "૨૮. 1651માં બંગાળનું પ્રથમ અંગ્રેજી કારખાનું કઈ નદીના કિનારે સ્થાપવામાં આવ્યું હતું?", options: ["ગંગા", "હુગલી", "દામોદર", "બ્રહ્મપુત્રા"], answer: "હુગલી", explanation: "ઈસ્ટ ઈન્ડિયા કંપનીએ બંગાળના સુબેદાર શાહશુજાની પરવાનગીથી 1651માં હુગલી નદીના કિનારે પોતાનું પ્રથમ કારખાનું સ્થાપ્યું." },
+            { question: "૨૯. પોર્ટુગીઝોએ ગોવા પર ક્યારે કબજો કર્યો હતો?", options: ["1498", "1510", "1530", "1600"], answer: "1510", explanation: "પોર્ટુગીઝ ગવર્નર અલ્ફાન્સો દ અલ્બુકર્કે 1510માં બીજાપુરના સુલતાન પાસેથી ગોવા જીતી લીધું હતું." },
+            { question: "૩૦. ઈસ્ટ ઈન્ડિયા કંપનીએ ભારતમાં પ્રથમ કાયમી વેપારી કેન્દ્ર ક્યાં સ્થાપિત કર્યું હતું?", options: ["મસુલીપટ્ટનમ", "કલકત્તા", "મદ્રાસ", "સુરત"], answer: "સુરત", explanation: "મુઘલ સમ્રાટ જહાંગીરની પરવાનગીથી અંગ્રેજોએ 1613માં સુરત ખાતે પોતાનું પ્રથમ કાયમી કારખાનું (ફેક્ટરી) સ્થાપ્યું." },
+            { question: "૩૧. પાણીપતની ત્રીજી લડાઈ કયા વર્ષે લડાઈ હતી?", options: ["1526", "1556", "1761", "1857"], answer: "1761", explanation: "પાણીપતનું ત્રીજું યુદ્ધ 14 જાન્યુઆરી 1761ના રોજ અફઘાન શાસક અહમદશાહ અબ્દાલી અને મરાઠા સામ્રાજ્ય વચ્ચે થયું હતું." },
+            { question: "૩૨. પ્લાસીનું યુદ્ધ કોની વચ્ચે થયું હતું?", options: ["અંગ્રેજો અને ફ્રેન્ચ", "બંગાળના નવાબ અને અંગ્રેજો", "મરાઠા અને મુઘલ", "અંગ્રેજો અને શીખ"], answer: "બંગાળના નવાબ અને અંગ્રેજો", explanation: "પ્લાસીનું યુદ્ધ 23 જૂન 1757ના રોજ બંગાળના નવાબ સિરાજ-ઉદ-દૌલા અને રોબર્ટ ક્લાઇવના નેતૃત્વ હેઠળની ઈસ્ટ ઈન્ડિયા કંપની વચ્ચે થયું હતું." },
+            { question: "૩૩. હૈદરાબાદનો અંતિમ નિઝામ કોણ હતો?", options: ["મહેબૂબ અલી ખાન", "આસફ જાહ ષષ્ઠમ", "મીર ઉસ્માન અલી ખાન", "મુઝફ્ફર જંગ"], answer: "મીર ઉસ્માન અલી ખાન", explanation: "મીર ઉસ્માન અલી ખાન હૈદરાબાદ રજવાડાના સાતમા અને અંતિમ નિઝામ હતા. 1948માં 'ઓપરેશન પોલો' દ્વારા હૈદરાબાદનું ભારતમાં વિલીનીકરણ થયું." },
+            { question: "૩૪. સહાયક સંધિ સ્વીકારનાર પ્રથમ ભારતીય શાસક કોણ હતો?", options: ["મૈસુરનો ટીપુ સુલતાન", "અવધનો નવાબ", "પેશ્વા બાજીરાવ દ્વિતીય", "હૈદરાબાદનો નિઝામ"], answer: "હૈદરાબાદનો નિઝામ", explanation: "લોર્ડ વેલેસ્લી દ્વારા શરૂ કરાયેલી સહાયક સંધિ પ્રણાલી 1798માં સ્વીકારનાર હૈદરાબાદનો નિઝામ પ્રથમ ભારતીય શાસક હતો." },
+            { question: "૩૫. બક્સરનું યુદ્ધ ક્યારે થયું?", options: ["1757", "1761", "1764", "1772"], answer: "1764", explanation: "1764માં થયેલા બક્સરના યુદ્ધમાં અંગ્રેજોએ મુઘલ સમ્રાટ શાહ આલમ દ્વિતીય, અવધના નવાબ શુજા-ઉદ-દૌલા અને બંગાળના પૂર્વ નવાબ મીર કાસિમની સંયુક્ત સેનાને હરાવી." },
+            { question: "૩૬. હૈદર અલી અને ટીપુ સુલતાન કયા રાજ્યના શાસક હતા?", options: ["અવધ", "હૈદરાબાદ", "મૈસુર", "આરકોટ"], answer: "મૈસુર", explanation: "હૈદર અલી અને તેમના પુત્ર ટીપુ સુલતાન દક્ષિણ ભારતના શક્તિશાળી રાજ્ય મૈસુરના શાસક હતા." },
+            { question: "૩૭. ત્રીજું આંગ્લ-મૈસુર યુદ્ધ કઈ સંધિથી સમાપ્ત થયું?", options: ["મેંગલોરની સંધિ", "મદ્રાસની સંધિ", "શ્રીરંગપટ્ટનમની સંધિ", "સાલબાઈની સંધિ"], answer: "શ્રીરંગપટ્ટનમની સંધિ", explanation: "1792માં થયેલી શ્રીરંગપટ્ટનમની સંધિ દ્વારા ત્રીજા આંગ્લ-મૈસુર યુદ્ધનો અંત આવ્યો. આ સંધિ હેઠળ ટીપુ સુલતાને પોતાનું અડધું રાજ્ય અંગ્રેજોને સોંપવું પડ્યું." },
+            { question: "૩૮. ભારતમાં કાયમી જમાબંધી (Permanent Settlement) પ્રણાલી કોણે લાગુ કરી?", options: ["વોરન હેસ્ટિંગ્સ", "લોર્ડ કોર્નવોલિસ", "લોર્ડ વેલેસ્લી", "લોર્ડ વિલિયમ બેન્ટિંક"], answer: "લોર્ડ કોર્નવોલિસ", explanation: "1793માં ગવર્નર-જનરલ લોર્ડ કોર્નવોલિસે બંગાળ, બિહાર અને ઓડિશામાં જમીનદારો સાથે કાયમી જમાબંધી લાગુ કરી." },
+            { question: "૩૯. ભારતમાં પ્રથમ રેલ-માર્ગ કયા વર્ષે શરૂ થયો?", options: ["1848", "1853", "1857", "1861"], answer: "1853", explanation: "ભારતમાં પ્રથમ પેસેન્જર ટ્રેન 16 એપ્રિલ 1853ના રોજ મુંબઈના બોરી બંદરથી થાણે વચ્ચે દોડી હતી." },
+            { question: "૪૦. ભારતની માથાદીઠ આવકની ગણતરી કરનાર પ્રથમ ભારતીય કોણ હતા?", options: ["રમેશચંદ્ર દત્ત", "ગોપાલ કૃષ્ણ ગોખલે", "દાદાભાઈ નૌરોજી", "એમ.જી. રાનડે"], answer: "દાદાભાઈ નૌરોજી", explanation: "દાદાભાઈ નૌરોજીએ તેમના પુસ્તક 'Poverty and Un-British Rule in India' માં સૌપ્રથમ વખત ભારતની રાષ્ટ્રીય અને માથાદીઠ આવકની ગણતરી કરી હતી." },
+            { question: "૪૧. ભારતની પ્રથમ સફળ યાંત્રિક કાપડ મિલ ક્યાં સ્થાપિત થઈ?", options: ["કલકત્તા", "સુરત", "અમદાવાદ", "મુંબઈ"], answer: "મુંબઈ", explanation: "ભારતની પ્રથમ સફળ કાપડ મિલ 1854માં કાવસજી નાનાભાઈ દાવર દ્વારા મુંબઈમાં સ્થાપવામાં આવી હતી." },
+            { question: "૪૨. 'વુડનો ખરીતો' (Wood's Despatch, 1854) કયા ક્ષેત્ર સાથે સંબંધિત હતો?", options: ["ન્યાયતંત્ર", "મહેસૂલ", "શિક્ષણ", "સૈન્ય"], answer: "શિક્ષણ", explanation: "સર ચાર્લ્સ વુડ દ્વારા 1854માં રજૂ કરાયેલ આ ખરીતાએ ભારતમાં પ્રાથમિકથી યુનિવર્સિટી સ્તર સુધીની શિક્ષણ પ્રણાલીની એક વ્યાપક યોજના રજૂ કરી, તેથી તેને ભારતીય શિક્ષણનો 'મેગ્નાકાર્ટા' કહેવાય છે." },
+            { question: "૪૩. મોહમ્મડન એંગ્લો-ઓરિએન્ટલ કોલેજ (જે પાછળથી અલીગઢ મુસ્લિમ યુનિવર્સિટી બની) ની સ્થાપના કોણે કરી?", options: ["મૌલાના આઝાદ", "બદરુદ્દીન તૈયબજી", "સર સૈયદ અહમદ ખાન", "મોહમ્મદ અલી ઝીણા"], answer: "સર સૈયદ અહમદ ખાન", explanation: "સર સૈયદ અહમદ ખાને મુસ્લિમ સમાજમાં આધુનિક શિક્ષણના પ્રચાર માટે 1875માં અલીગઢમાં આ કોલેજની સ્થાપના કરી હતી." },
+            { question: "૪૪. મરાઠી પત્ર 'કેસરી' ના સ્થાપક કોણ હતા?", options: ["ગોપાલ કૃષ્ણ ગોખલે", "મહાત્મા ગાંધી", "બાલ ગંગાધર તિલક", "દાદાભાઈ નૌરોજી"], answer: "બાલ ગંગાધર તિલક", explanation: "લોકમાન્ય બાલ ગંગાધર તિલકે રાષ્ટ્રવાદી વિચારોના પ્રચાર માટે 1881માં મરાઠી ભાષામાં 'કેસરી' અને અંગ્રેજીમાં 'મરાઠા' નામના બે અખબારો શરૂ કર્યા હતા." },
+            { question: "૪૫. 'વર્નાક્યુલર પ્રેસ એક્ટ' (દેશી પ્રેસ અધિનિયમ) 1878માં કોણે લાગુ કર્યો હતો?", options: ["લોર્ડ રિપન", "લોર્ડ મેયો", "લોર્ડ લિટન", "લોર્ડ ડફરિન"], answer: "લોર્ડ લિટન", explanation: "લોર્ડ લિટને ભારતીય ભાષાઓના સમાચારપત્રો પર કડક નિયંત્રણ લાદવા અને સરકાર વિરોધી લખાણોને દબાવવા માટે 1878માં આ કાયદો લાગુ કર્યો હતો." },
+            { question: "૪૬. રાજા રામ મોહન રોયે કયા બંગાળી સાપ્તાહિકની સ્થાપના કરી હતી?", options: ["બંગાળ ગેઝેટ", "સમાચાર દર્પણ", "સંવાદ કૌમુદી", "અમૃત બઝાર પત્રિકા"], answer: "સંવાદ કૌમુદી", explanation: "રાજા રામ મોહન રોયે 1821માં સતી પ્રથા જેવા સામાજિક મુદ્દાઓ પર જનમત કેળવવા માટે બંગાળી સાપ્તાહિક 'સંવાદ કૌમુદી' શરૂ કર્યું." },
+            { question: "૪૭. 'યંગ ઇન્ડિયા' સાપ્તાહિક કોણે પ્રકાશિત કર્યું હતું?", options: ["એની બેસન્ટ", "સુભાષચંદ્ર બોઝ", "મહાત્મા ગાંધી", "જવાહરલાલ નેહરુ"], answer: "મહાત્મા ગાંધી", explanation: "મહાત્મા ગાંધીએ પોતાના અહિંસક વિચારો અને સ્વતંત્રતા સંગ્રામના સંદેશને લોકો સુધી પહોંચાડવા માટે અંગ્રેજીમાં 'યંગ ઇન્ડિયા' અને ગુજરાતીમાં 'નવજીવન' સાપ્તાહિકો શરૂ કર્યા." },
+            { question: "૪૮. 1857ના વિપ્લવ સમયે ભારતના મુઘલ સમ્રાટ કોણ હતા?", options: ["અકબર દ્વિતીય", "શાહ આલમ દ્વિતીય", "બહાદુર શાહ ઝફર", "ઔરંગઝેબ"], answer: "બહાદુર શાહ ઝફર", explanation: "1857ના સ્વાતંત્ર્ય સંગ્રામ સમયે, વૃદ્ધ બહાદુર શાહ ઝફર ભારતના નામના મુઘલ સમ્રાટ હતા, અને વિપ્લવકારીઓએ તેમને ભારતના સમ્રાટ તરીકે જાહેર કર્યા હતા." },
+            { question: "૪૯. લખનઉમાં 1857ના વિપ્લવનું નેતૃત્વ કોણે કર્યું હતું?", options: ["રાણી લક્ષ્મીબાઈ", "તાત્યા ટોપે", "નાના સાહેબ", "બેગમ હઝરત મહલ"], answer: "બેગમ હઝરત મહલ", explanation: "અવધના નવાબ વાજિદ અલી શાહની પત્ની બેગમ હઝરત મહલે તેમના સગીર પુત્ર બિરજીસ કદરને નવાબ જાહેર કરીને લખનઉમાં વિપ્લવની આગેવાની લીધી હતી." },
+            { question: "૫૦. 1857ના વિપ્લવ પછી બહાદુર શાહ ઝફરને દેશનિકાલ કરીને ક્યાં મોકલવામાં આવ્યા હતા?", options: ["નેપાળ", "શ્રીલંકા", "બર્મા (રંગૂન)", "સિંગાપોર"], answer: "બર્મા (રંગૂન)", explanation: "1857ના વિપ્લવને દબાવ્યા પછી, અંગ્રેજોએ અંતિમ મુઘલ સમ્રાટ બહાદુર શાહ ઝફરને કેદ કરીને બર્મા (આધુનિક મ્યાનમાર)ના રંગૂન શહેરમાં મોકલી દીધા, જ્યાં 1862માં તેમનું અવસાન થયું." },
+            { question: "૫૧. બારડોલી સત્યાગ્રહ (1928)નું નેતૃત્વ કોણે કર્યું હતું?", options: ["મહાત્મા ગાંધી", "વલ્લભભાઈ પટેલ", "વિનોબા ભાવે", "રાજેન્દ્ર પ્રસાદ"], answer: "વલ્લભભાઈ પટેલ", explanation: "1928માં ગુજરાતના બારડોલી તાલુકામાં ખેડૂતોના લગાન વિરોધી આંદોલનનું સફળ નેતૃત્વ કરવા બદલ ત્યાંની મહિલાઓએ વલ્લભભાઈ પટેલને 'સરદાર'નું બિરુદ આપ્યું." },
+            { question: "૫૨. 'મણિકર્ણિકા' કયા સ્વાતંત્ર્ય સેનાનીનું મૂળ નામ હતું?", options: ["બેગમ હઝરત મહલ", "કસ્તુરબા ગાંધી", "રાણી લક્ષ્મીબાઈ", "સરોજિની નાયડુ"], answer: "રાણી લક્ષ્મીબાઈ", explanation: "ઝાંસીની રાણી લક્ષ્મીબાઈનું મૂળ નામ મણિકર્ણિકા તાંબે હતું. તેમને પ્રેમથી 'મનુ' પણ કહેવામાં આવતા હતા." },
+            { question: "૫૩. સત્યશોધક સમાજની સ્થાપના કોણે કરી હતી?", options: ["આત્મારામ પાંડુરંગ", "સ્વામી દયાનંદ સરસ્વતી", "જ્યોતિરાવ ફુલે", "બી.આર. આંબેડકર"], answer: "જ્યોતિરાવ ફુલે", explanation: "મહાત્મા જ્યોતિરાવ ફુલેએ 1873માં મહારાષ્ટ્રમાં બ્રાહ્મણવાદ અને જાતિગત ભેદભાવ વિરુદ્ધ નીચલી જાતિના લોકોના શિક્ષણ અને સામાજિક અધિકારો માટે 'સત્યશોધક સમાજ'ની સ્થાપના કરી." },
+            { question: "૫૪. 'આત્મસન્માન આંદોલન' (Self-Respect Movement) ની શરૂઆત કોણે કરી હતી?", options: ["બી.આર. આંબેડકર", "જ્યોતિરાવ ફુલે", "નારાયણ ગુરુ", "ઇ.વી. રામાસ્વામી 'પેરિયાર'"], answer: "ઇ.વી. રામાસ્વામી 'પેરિયાર'", explanation: "દક્ષિણ ભારતમાં બ્રાહ્મણવાદી વર્ચસ્વ અને જાતિપ્રથા વિરુદ્ધ 'પેરિયાર' તરીકે જાણીતા ઇ.વી. રામાસ્વામીએ 1925માં આત્મસન્માન આંદોલન શરૂ કર્યું." },
+            { question: "૫૫. એશિયાટિક સોસાયટી ઓફ બંગાળની સ્થાપના 1784માં કોણે કરી હતી?", options: ["વોરન હેસ્ટિંગ્સ", "મેક્સમૂલર", "વિલિયમ જોન્સ", "જેમ્સ પ્રિન્સેપ"], answer: "વિલિયમ જોન્સ", explanation: "સર વિલિયમ જોન્સે 1784માં કોલકાતામાં પ્રાચીન ભારતીય ઇતિહાસ, સંસ્કૃતિ અને સાહિત્યના અભ્યાસને પ્રોત્સાહન આપવા માટે એશિયાટિક સોસાયટીની સ્થાપના કરી." },
+            { question: "૫૬. સર્વન્ટ્સ ઓફ ઈન્ડિયા સોસાયટીની સ્થાપના કોણે કરી હતી?", options: ["બાલ ગંગાધર તિલક", "દાદાભાઈ નૌરોજી", "મહાત્મા ગાંધી", "ગોપાલ કૃષ્ણ ગોખલે"], answer: "ગોપાલ કૃષ્ણ ગોખલે", explanation: "ગાંધીજીના રાજકીય ગુરુ, ગોપાલ કૃષ્ણ ગોખલેએ 1905માં પુણેમાં દેશની સેવા માટે સમર્પિત કાર્યકરો તૈયાર કરવાના ઉદ્દેશ્યથી 'સર્વન્ટ્સ ઓફ ઈન્ડિયા સોસાયટી'ની સ્થાપના કરી." },
+            { question: "૫૭. શારદા અધિનિયમ (1929) કઈ સામાજિક કુરીતિને રોકવા માટે હતો?", options: ["સતી પ્રથા", "બાળ વિવાહ", "વિધવા પુનર્વિવાહ પર પ્રતિબંધ", "દેવદાસી પ્રથા"], answer: "બાળ વિવાહ", explanation: "બાળ વિવાહ રોકવા માટે, છોકરીઓ માટે લગ્નની લઘુત્તમ વય 14 વર્ષ અને છોકરાઓ માટે 18 વર્ષ નક્કી કરતો શારદા અધિનિયમ 1929માં પસાર કરવામાં આવ્યો." },
+            { question: "૫૮. રામકૃષ્ણ મિશનની સ્થાપના કોણે કરી હતી?", options: ["રામકૃષ્ણ પરમહંસ", "સ્વામી દયાનંદ સરસ્વતી", "સ્વામી વિવેકાનંદ", "રાજા રામ મોહન રોય"], answer: "સ્વામી વિવેકાનંદ", explanation: "સ્વામી વિવેકાનંદે 1897માં પોતાના ગુરુ શ્રી રામકૃષ્ણ પરમહંસના ઉપદેશો અને વેદાંત દર્શનના પ્રચાર માટે 'રામકૃષ્ણ મિશન'ની સ્થાપના કરી." },
+            { question: "૫૯. 1893માં શિકાગોની વિશ્વ ધર્મ સંસદમાં કોણે ભાગ લીધો હતો?", options: ["મહાત્મા ગાંધી", "રવીન્દ્રનાથ ટાગોર", "સ્વામી વિવેકાનંદ", "દાદાભાઈ નૌરોજી"], answer: "સ્વામી વિવેકાનંદ", explanation: "સ્વામી વિવેકાનંદે 1893માં શિકાગો ખાતેની વિશ્વ ધર્મ સંસદમાં પોતાના ઐતિહાસિક ભાષણ દ્વારા હિન્દુ ધર્મ અને ભારતીય દર્શનનો વિશ્વને પરિચય કરાવ્યો." },
+            { question: "૬૦. કોંગ્રેસની પ્રથમ ભારતીય મહિલા અધ્યક્ષ કોણ હતી?", options: ["એની બેસન્ટ", "વિજયાલક્ષ્મી પંડિત", "સરોજિની નાયડુ", "ઈન્દિરા ગાંધી"], answer: "સરોજિની નાયડુ", explanation: "સરોજિની નાયડુ 1925ના કાનપુર અધિવેશનમાં કોંગ્રેસના અધ્યક્ષ બન્યા અને આ પદ સંભાળનાર પ્રથમ ભારતીય મહિલા હતા. (એની બેસન્ટ પ્રથમ મહિલા અધ્યક્ષ હતા, પરંતુ તેઓ આઇરિશ હતા.)" },
+            { question: "૬૧. કોંગ્રેસની સ્થાપના (1885) સમયે ભારતના વાઇસરોય કોણ હતા?", options: ["લોર્ડ રિપન", "લોર્ડ લિટન", "લોર્ડ ડફરિન", "લોર્ડ કર્ઝન"], answer: "લોર્ડ ડફરિન", explanation: "જ્યારે 1885માં એ.ઓ. હ્યુમ દ્વારા ભારતીય રાષ્ટ્રીય કોંગ્રેસની સ્થાપના કરવામાં આવી, ત્યારે ભારતના વાઇસરોય લોર્ડ ડફરિન હતા." },
+            { question: "૬૨. ગાંધીજીએ કોંગ્રેસના કયા એકમાત્ર અધિવેશનની અધ્યક્ષતા કરી હતી?", options: ["કલકત્તા, 1920", "લાહોર, 1929", "બેલગામ, 1924", "કરાચી, 1931"], answer: "બેલગામ, 1924", explanation: "મહાત્મા ગાંધીએ તેમના સમગ્ર રાજકીય જીવનમાં માત્ર એક જ વાર 1924માં કર્ણાટકના બેલગામ ખાતે યોજાયેલા કોંગ્રેસ અધિવેશનની અધ્યક્ષતા કરી હતી." },
+            { question: "૬૩. લાલ-બાલ-પાલ તરીકે પ્રખ્યાત ત્રિપુટીમાં 'પાલ' કોણ હતા?", options: ["બિપિન બિહારી પાલ", "વિપિન રાવત", "બિપિન ચંદ્ર પાલ", "ગોપાલ પાલ"], answer: "બિપિન ચંદ્ર પાલ", explanation: "લાલ (લાલા લાજપત રાય - પંજાબ), બાલ (બાલ ગંગાધર તિલક - મહારાષ્ટ્ર), અને પાલ (બિપિન ચંદ્ર પાલ - બંગાળ) એ કોંગ્રેસના ઉગ્રવાદી નેતાઓની પ્રખ્યાત ત્રિપુટી હતી." },
+            { question: "૬૪. 1929ના લાહોર અધિવેશન, જેમાં 'પૂર્ણ સ્વરાજ'ની ઘોષણા કરવામાં આવી, તેની અધ્યક્ષતા કોણે કરી હતી?", options: ["મોતીલાલ નેહરુ", "વલ્લભભાઈ પટેલ", "મહાત્મા ગાંધી", "જવાહરલાલ નેહરુ"], answer: "જવાહરલાલ નેહરુ", explanation: "1929માં રાવી નદીના કિનારે લાહોરમાં યોજાયેલા કોંગ્રેસ અધિવેશનની અધ્યક્ષતા જવાહરલાલ નેહરુએ કરી હતી, જેમાં 'પૂર્ણ સ્વરાજ'નો ઐતિહાસિક ઠરાવ પસાર કરવામાં આવ્યો." }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        const userAnswers = new Array(quizData.length).fill(null);
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const explanationContainerEl = document.getElementById('explanation');
+        const explanationTextEl = document.getElementById('explanation-text');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const scoreEl = document.getElementById('score');
+        const questionCounterEl = document.getElementById('question-counter');
+        const resultContainerEl = document.getElementById('result-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalMessageEl = document.getElementById('final-message');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBarEl = document.getElementById('progressBar');
+        const quizBodyEl = document.querySelector('.quiz-body');
+        const quizHeaderEl = document.getElementById('quiz-header');
+        const navigationEl = document.getElementById('navigation');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers.fill(null);
+            resultContainerEl.classList.add('hidden');
+            quizHeaderEl.classList.remove('hidden');
+            quizBodyEl.parentElement.classList.remove('hidden');
+            navigationEl.classList.remove('hidden');
+            scoreEl.textContent = `સ્કોર: ${score}`;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            explanationContainerEl.classList.add('hidden');
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionEl.textContent = currentQuestion.question;
+            optionsEl.innerHTML = '';
+            
+            // Shuffle options
+            const shuffledOptions = [...currentQuestion.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'text-left', 'bg-white', 'rounded-xl', 'border-gray-200');
+                button.onclick = selectAnswer;
+                optionsEl.appendChild(button);
+            });
+            
+            questionCounterEl.textContent = `પ્રશ્ન ${currentQuestionIndex + 1} / ${quizData.length}`;
+            updateProgressBar();
+            updateNavButtons();
+
+            if (userAnswers[currentQuestionIndex] !== null) {
+                showPreviousAnswer();
+            }
+        }
+        
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBarEl.style.width = `${progress}%`;
+        }
+
+        function updateNavButtons() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? 'પરિણામ જુઓ' : 'આગળનો પ્રશ્ન';
+            
+            if(userAnswers[currentQuestionIndex] === null) {
+                nextBtn.classList.add('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+            }
+            prevBtn.classList.remove('hidden');
+        }
+
+        function selectAnswer(e) {
+            if (userAnswers[currentQuestionIndex] !== null) return;
+
+            const selectedBtn = e.target;
+            const answer = quizData[currentQuestionIndex].answer;
+            const isCorrect = selectedBtn.textContent === answer;
+            
+            userAnswers[currentQuestionIndex] = {
+                selected: selectedBtn.textContent,
+                isCorrect: isCorrect
+            };
+
+            if (isCorrect) {
+                score++;
+                scoreEl.textContent = `સ્કોર: ${score}`;
+            }
+            showPreviousAnswer();
+        }
+
+        function showPreviousAnswer() {
+            const userAnswer = userAnswers[currentQuestionIndex];
+            if (!userAnswer) return;
+
+            const answer = quizData[currentQuestionIndex].answer;
+            
+            Array.from(optionsEl.children).forEach(button => {
+                button.disabled = true;
+                if (button.textContent === answer) {
+                    button.classList.add('correct');
+                }
+                if (button.textContent === userAnswer.selected && !userAnswer.isCorrect) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            explanationTextEl.textContent = quizData[currentQuestionIndex].explanation;
+            explanationContainerEl.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showResults() {
+            quizHeaderEl.classList.add('hidden');
+            quizBodyEl.parentElement.classList.add('hidden');
+            navigationEl.classList.add('hidden');
+            
+            resultContainerEl.classList.remove('hidden');
+            finalScoreEl.textContent = `${score} / ${quizData.length}`;
+            
+            const percentage = (score / quizData.length) * 100;
+            let message = '';
+            if (percentage === 100) {
+                message = 'ઉત્કૃષ્ટ! તમે ઇતિહાસના જાણકાર છો!';
+            } else if (percentage >= 75) {
+                message = 'ખૂબ સરસ! તમારું જ્ઞાન પ્રભાવશાળી છે.';
+            } else if (percentage >= 50) {
+                message = 'સારો પ્રયાસ! થોડી વધુ મહેનતની જરૂર છે.';
+            } else {
+                message = 'મહેનત કરતા રહો! પુનરાવર્તન સફળતાની ચાવી છે.';
+            }
+            finalMessageEl.textContent = message;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>
